@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
@@ -20,7 +21,7 @@ output_path = os.path.join("devotionals", "pt-br", f"{target_date}.json")
 os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
 
-def call_gemini(prompt: str) -> str:
+def call_gemini(prompt: str, timeout: int = 180, retries: int = 2) -> str:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
@@ -33,23 +34,34 @@ def call_gemini(prompt: str) -> str:
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={API_KEY}"
         )
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                return data["candidates"][0]["content"]["parts"][0]["text"]
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")
-            print(f"Modelo {model} falhou ({e.code}): {body}")
-            last_err = e
-            if e.code == 404:
-                continue
-            raise
+        for attempt in range(retries + 1):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    return data["candidates"][0]["content"]["parts"][0]["text"]
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="replace")
+                print(f"Modelo {model} falhou ({e.code}): {body}")
+                last_err = e
+                if e.code == 404:
+                    break
+                if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise
+            except (TimeoutError, urllib.error.URLError) as e:
+                print(f"Modelo {model} timeout/rede (tentativa {attempt + 1}): {e}")
+                last_err = e
+                if attempt < retries:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise
     raise last_err
 
 
@@ -67,7 +79,7 @@ def main():
 
     prompt = f"""
 Traduza e estruture o devocional cristão abaixo para português do Brasil (pt-BR),
-com tom pastoral, fluido e fiel, sem arcaísmos excessivos.
+com tom pastoral, fluido e fiel, sem arcaísmos excessivos. Seja conciso.
 Responda APENAS um JSON válido com as chaves:
 - "data_iso": "{target_date}"
 - "fonte": "public_domain"
