@@ -3,7 +3,7 @@ name: Daily Devotional PT-BR
 on:
   schedule:
     - cron: "0 2 * * *" # 23:00 America/Sao_Paulo (UTC-3) -> 02:00 UTC
-  workflow_dispatch: {} # Permite testar manualmente a qualquer hora
+  workflow_dispatch: {}
 
 permissions:
   contents: write
