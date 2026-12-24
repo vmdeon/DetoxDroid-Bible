@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -233,7 +234,7 @@ private fun AppBar(
             }
             IconButton(onClick = { navViewModel.openRoute(NavigationRoutes.PermissionsDiagnostic) }) {
                 Icon(
-                    Icons.Default.Notification,
+                    Icons.Outlined.Notifications,
                     contentDescription = stringResource(id = R.string.navigation_permissions)
                 )
             }
