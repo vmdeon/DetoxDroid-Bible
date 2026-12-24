@@ -1,12 +1,18 @@
 import datetime
 import json
 import os
+import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 TZ_NAME = os.environ.get("TARGET_TZ", "America/Sao_Paulo")
-MODEL = "gemini-2.5-flash"
+
+MODELS_TO_TRY = [
+    os.environ.get("GEMINI_MODEL", "").strip(),
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+]
 
 # Calcula a data de amanhã quando roda às 23h em America/Sao_Paulo
 now = datetime.datetime.now(ZoneInfo(TZ_NAME))
@@ -17,20 +23,36 @@ os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
 
 def call_gemini(prompt: str) -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+    models = [m for m in MODELS_TO_TRY if m]
+    last_err = None
+
+    for model in models:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={API_KEY}"
+        )
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            print(f"Modelo {model} falhou ({e.code}): {body}")
+            last_err = e
+            if e.code == 404:
+                continue
+            raise
+    raise last_err
 
 
 def main():
