@@ -24,3 +24,6 @@ local.properties
 /app/play-account.json
 /app/upload-keystore.properties
 /private-plugins.txt
+
+# Local overrides kept outside the repo (user customizations)
+local_overrides/

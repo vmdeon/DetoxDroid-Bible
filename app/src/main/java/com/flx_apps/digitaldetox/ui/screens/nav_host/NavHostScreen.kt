@@ -17,6 +17,7 @@ import com.flx_apps.digitaldetox.ui.screens.app_exceptions.ManageAppExceptionsSc
 import com.flx_apps.digitaldetox.ui.screens.feature.FeatureScreen
 import com.flx_apps.digitaldetox.ui.screens.home.HomeScreen
 import com.flx_apps.digitaldetox.ui.screens.logs.LogViewerScreen
+import com.flx_apps.digitaldetox.ui.screens.permissions_diagnostic.PermissionsDiagnosticScreen
 import com.flx_apps.digitaldetox.ui.screens.onboarding.OnboardingScreen
 import com.flx_apps.digitaldetox.ui.screens.permissions_required.PermissionsRequiredScreen
 import com.flx_apps.digitaldetox.ui.screens.premium.PremiumSheetHost
@@ -103,6 +104,8 @@ fun NavHostScreen(navViewModel: NavViewModel = viewModel(viewModelStoreOwner = L
             )
 
             is NavigationRoutes.About -> AboutScreen()
+
+            is NavigationRoutes.PermissionsDiagnostic -> PermissionsDiagnosticScreen()
 
             is NavigationRoutes.LogViewer -> LogViewerScreen()
         }
