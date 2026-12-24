@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Permissions Diagnostic Screen -->
+    <string name="permissions_diagnostic_title">Diagnóstico de permissões</string>
+    <string name="permissions_diagnostic_accessibility_service">Serviço de acessibilidade</string>
+    <string name="permissions_diagnostic_accessibility_service_enabled">Ativado</string>
+    <string name="permissions_diagnostic_accessibility_service_disabled">Desativado – <a href="%s">ativar</a></string>
+    <string name="permissions_diagnostic_restricted_settings">Configurações restritas (Android 13+)</string>
+    <string name="permissions_diagnostic_restricted_settings_enabled">Ativado</string>
+    <string name="permissions_diagnostic_restricted_settings_disabled">Desativado – <a href="%s">abrir guias de restrição</a></string>
+    <string name="permissions_diagnostic_battery_exemption">Exenção de bateria / Isenção de Doze</string>
+    <string name="permissions_diagnostic_battery_exemption_enabled">Ativado</string>
+    <string name="permissions_diagnostic_battery_exemption_disabled">Desativado – <a href="%s">ajustar definições de bateria</a></string>
+    <string name="permissions_diagnostic_autostart">Inicialização automática / Lançamento em segundo plano</string>
+    <string name="permissions_diagnostic_autostart_enabled">Ativado</string>
+    <string name="permissions_diagnostic_autostart_disabled">Desativado – guias OEM:<br/>• Xiaomi/MIUI: <a href="%s">Configurações > Aplicativos > DetoxDroid > Iniciar automaticamente</a><br/>• Samsung: <a href="%s">Configurações > Aplicativos > DetoxDroid > Iniciar automaticamente</a></string>
+    <string name="permissions_diagnostic_recents_memory">Recentes / Manter na memória</string>
+    <string name="permissions_diagnostic_recents_memory_guidance">Mantenha o DetoxDroid nos recentes e evite matar processos em segundo plano nas configurações do OEM.</string>
+    <string name="navigation_permissions">Permissões</string>
+</resources>

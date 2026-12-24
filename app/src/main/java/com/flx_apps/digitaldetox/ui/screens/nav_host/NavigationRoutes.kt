@@ -74,5 +74,8 @@ sealed class NavigationRoutes : Parcelable {
     data object About : NavigationRoutes()
 
     @Parcelize
+    data object PermissionsDiagnostic : NavigationRoutes()
+
+    @Parcelize
     data object LogViewer : NavigationRoutes()
 }
