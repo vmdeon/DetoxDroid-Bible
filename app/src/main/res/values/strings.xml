@@ -1173,4 +1173,22 @@
     <string name="debugLog_newest">Go to the newest entries</string>
     <string name="debugLog_hint">Tap an entry to expand it, hold it to copy it, and tap its tag to see only that tag.</string>
     <!-- endregion -->
+
+    <!-- region Permissions Diagnostic -->
+    <string name="permissions_diagnostic_title">Permissions diagnostic</string>
+    <string name="permissions_diagnostic_accessibility_service">Accessibility service</string>
+    <string name="permissions_diagnostic_accessibility_service_enabled">Enabled</string>
+    <string name="permissions_diagnostic_accessibility_service_disabled">Disabled</string>
+    <string name="permissions_diagnostic_autostart">Autostart</string>
+    <string name="permissions_diagnostic_autostart_enabled">Enabled</string>
+    <string name="permissions_diagnostic_autostart_disabled">Disabled</string>
+    <string name="permissions_diagnostic_battery_exemption">Battery optimization exemption</string>
+    <string name="permissions_diagnostic_battery_exemption_enabled">Unrestricted</string>
+    <string name="permissions_diagnostic_battery_exemption_disabled">Restricted</string>
+    <string name="permissions_diagnostic_recents_memory">Keep in recent apps</string>
+    <string name="permissions_diagnostic_recents_memory_guidance">Lock DetoxDroid in the recent apps screen so Android does not kill it in the background.</string>
+    <string name="permissions_diagnostic_restricted_settings">Restricted settings</string>
+    <string name="permissions_diagnostic_restricted_settings_enabled">Allowed</string>
+    <string name="permissions_diagnostic_restricted_settings_disabled">Blocked by Android</string>
+    <!-- endregion -->
 </resources>
