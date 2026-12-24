@@ -11,7 +11,7 @@ TZ_NAME = os.environ.get("TARGET_TZ", "America/Sao_Paulo")
 
 MODELS_TO_TRY = [
     os.environ.get("GEMINI_MODEL", "").strip(),
-    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
 ]
 
 now = datetime.datetime.now(ZoneInfo(TZ_NAME))
@@ -21,11 +21,8 @@ output_path = os.path.join("devotionals", "pt-br", f"{target_date}.json")
 os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
 
-def call_gemini(prompt: str, timeout: int = 120, retries: int = 4) -> str:
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
-    }
+def call_gemini(prompt: str, timeout: int = 75, retries: int = 3) -> str:
+    thinking_level = os.environ.get("GEMINI_THINKING_LEVEL", "LOW").strip().upper()
     models = [m for m in MODELS_TO_TRY if m]
     last_err = None
 
@@ -34,34 +31,57 @@ def call_gemini(prompt: str, timeout: int = 120, retries: int = 4) -> str:
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={API_KEY}"
         )
-        for attempt in range(retries + 1):
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    return data["candidates"][0]["content"]["parts"][0]["text"]
-            except urllib.error.HTTPError as e:
-                body = e.read().decode("utf-8", errors="replace")
-                print(f"Modelo {model} falhou ({e.code}): {body}")
-                last_err = e
-                if e.code == 404:
-                    break
-                if e.code in (429, 500, 502, 503, 504) and attempt < retries:
-                    time.sleep(5 * (attempt + 1))
-                    continue
-                raise
-            except (TimeoutError, urllib.error.URLError) as e:
-                print(f"Modelo {model} timeout/rede (tentativa {attempt + 1}): {e}")
-                last_err = e
-                if attempt < retries:
-                    time.sleep(5 * (attempt + 1))
-                    continue
-                raise
+        configs = [
+            {
+                "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingLevel": thinking_level},
+            },
+            {"responseMimeType": "application/json"},
+        ]
+
+        for gen_cfg in configs:
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": gen_cfg,
+            }
+            unsupported_thinking = False
+
+            for attempt in range(retries + 1):
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=timeout) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                        return data["candidates"][0]["content"]["parts"][0]["text"]
+                except urllib.error.HTTPError as e:
+                    body = e.read().decode("utf-8", errors="replace")
+                    print(f"Modelo {model} falhou ({e.code}): {body}")
+                    last_err = e
+                    if e.code == 400 and "thinkingConfig" in gen_cfg:
+                        unsupported_thinking = True
+                        break
+                    if e.code == 404:
+                        break
+                    if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                        time.sleep(min(20, 3 * (2**attempt)))
+                        continue
+                    raise
+                except (TimeoutError, urllib.error.URLError) as e:
+                    print(f"Modelo {model} timeout/rede (tentativa {attempt + 1}): {e}")
+                    last_err = e
+                    if attempt < retries:
+                        time.sleep(min(20, 3 * (2**attempt)))
+                        continue
+                    raise
+
+            if unsupported_thinking:
+                print("thinkingConfig não aceito no endpoint; tentando sem ele...")
+                continue
+            break
     raise last_err
 
 
@@ -92,7 +112,7 @@ Texto-base:
 {sample_en}
 """.strip()
 
-    raw_json = call_gemini(prompt, timeout=120, retries=4)
+    raw_json = call_gemini(prompt, timeout=75, retries=3)
     parsed = json.loads(raw_json)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(parsed, f, ensure_ascii=False, indent=2)
