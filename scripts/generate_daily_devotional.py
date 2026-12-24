@@ -21,7 +21,7 @@ output_path = os.path.join("devotionals", "pt-br", f"{target_date}.json")
 os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
 
-def call_gemini(prompt: str, timeout: int = 180, retries: int = 2) -> str:
+def call_gemini(prompt: str, timeout: int = 120, retries: int = 4) -> str:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
@@ -92,7 +92,7 @@ Texto-base:
 {sample_en}
 """.strip()
 
-    raw_json = call_gemini(prompt)
+    raw_json = call_gemini(prompt, timeout=120, retries=4)
     parsed = json.loads(raw_json)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(parsed, f, ensure_ascii=False, indent=2)
