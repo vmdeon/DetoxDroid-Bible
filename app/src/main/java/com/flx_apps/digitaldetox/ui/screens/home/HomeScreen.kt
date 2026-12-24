@@ -231,6 +231,12 @@ private fun AppBar(
                     contentDescription = stringResource(id = R.string.navigation_about)
                 )
             }
+            IconButton(onClick = { navViewModel.openRoute(NavigationRoutes.PermissionsDiagnostic) }) {
+                Icon(
+                    Icons.Default.Notification,
+                    contentDescription = stringResource(id = R.string.navigation_permissions)
+                )
+            }
         },
     )
 }
